@@ -12,6 +12,16 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 
+def test_cors_allows_any_origin_without_credentials():
+    response = client.options("/api/health", headers={
+        "Origin": "https://untrusted-origin.example",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "*"
+    assert "access-control-allow-credentials" not in response.headers
+
+
 def test_corbino_api():
     response = client.post("/api/corbino", json={
         "inner_radius_um": 80,
